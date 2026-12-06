@@ -1,0 +1,77 @@
+/* CyberZone - Customer Website: modern gaming, dark, green accent */
+:root {
+    --cz-accent: #22c55e;
+    --cz-accent-dark: #16a34a;
+    --cz-bg: #070b10;
+    --cz-card: #0f1620;
+    --cz-border: #1d2733;
+    --cz-muted: #8b98a8;
+}
+
+body.cz-customer {
+    background: var(--cz-bg);
+    color: #e6edf3;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.cz-customer main { flex: 1; }
+.cz-customer .text-muted { color: var(--cz-muted) !important; }
+
+.cz-nav { background: rgba(7, 11, 16, .9); border-bottom: 1px solid var(--cz-border); backdrop-filter: blur(6px); }
+.cz-nav .nav-link { color: #c9d4df; }
+.cz-nav .nav-link.active, .cz-nav .nav-link:hover { color: var(--cz-accent); }
+
+.cz-logo {
+    display: inline-grid; place-items: center;
+    width: 2rem; height: 2rem; border-radius: .5rem;
+    background: var(--cz-accent); color: #03140a; font-weight: 800; font-size: .9rem;
+}
+
+.btn-cz { background: var(--cz-accent); border-color: var(--cz-accent); color: #03140a; font-weight: 600; }
+.btn-cz:hover, .btn-cz:focus { background: var(--cz-accent-dark); border-color: var(--cz-accent-dark); color: #03140a; }
+.btn-cz-outline { border: 1px solid var(--cz-border); color: #e6edf3; }
+.btn-cz-outline:hover { border-color: var(--cz-accent); color: var(--cz-accent); }
+
+.cz-hero {
+    border: 1px solid var(--cz-border);
+    border-radius: 1.25rem;
+    padding: 3rem 2rem;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(124, 58, 237, .35), transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(34, 197, 94, .18), transparent 40%),
+        var(--cz-card);
+}
+.cz-hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; line-height: 1.05; }
+.cz-hero h1 span { color: var(--cz-accent); }
+
+.cz-card { background: var(--cz-card); border: 1px solid var(--cz-border); border-radius: 1rem; }
+.cz-stat { font-size: 1.8rem; font-weight: 800; }
+.cz-accent { color: var(--cz-accent); }
+.cz-section-title { font-weight: 700; letter-spacing: .02em; }
+
+.cz-table { --bs-table-bg: transparent; --bs-table-border-color: var(--cz-border); }
+
+/* Machine tiles */
+.pc-tile {
+    background: var(--cz-card);
+    border: 1px solid var(--cz-border);
+    border-left: 4px solid var(--cz-border);
+    border-radius: .75rem;
+    padding: .75rem;
+    height: 100%;
+}
+.pc-tile .pc-code { font-weight: 800; font-size: 1.1rem; }
+.pc-tile.status-Available   { border-left-color: #22c55e; }
+.pc-tile.status-Reserved    { border-left-color: #eab308; }
+.pc-tile.status-InUse       { border-left-color: #3b82f6; }
+.pc-tile.status-Maintenance { border-left-color: #6b7280; opacity: .75; }
+
+.pc-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .35rem; }
+.pc-dot.status-Available   { background: #22c55e; }
+.pc-dot.status-Reserved    { background: #eab308; }
+.pc-dot.status-InUse       { background: #3b82f6; }
+.pc-dot.status-Maintenance { background: #6b7280; }
+
+.cz-footer { border-top: 1px solid var(--cz-border); color: var(--cz-muted); }
