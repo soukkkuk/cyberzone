@@ -24,8 +24,9 @@
                     </select>
                     <label class="form-label" for="reserved_from">Start</label>
                     <input class="form-control mb-3" type="datetime-local" id="reserved_from" name="reserved_from" step="900"
-                           min="{{ now()->addMinutes($rules['lead'])->format('Y-m-d\TH:i') }}" max="{{ now()->addDays($rules['days'])->format('Y-m-d\TH:i') }}"
+                           min="{{ $earliest->format('Y-m-d\TH:i') }}" max="{{ $latest->format('Y-m-d\TH:i') }}"
                            value="{{ old('reserved_from', now()->addHours(2)->startOfHour()->format('Y-m-d\TH:i')) }}" required>
+                    <div class="form-text mb-3" style="margin-top:-.75rem">Earliest {{ $earliest->format('d/m H:i') }} · times on :00, :15, :30 or :45.</div>
                     <label class="form-label" for="hours">Hours</label>
                     <select class="form-select mb-3" id="hours" name="hours">
                         @for ($h = $rules['min']; $h <= $rules['max']; $h++)<option value="{{ $h }}" @selected(old('hours', 2) == $h)>{{ $h }} hour{{ $h > 1 ? 's' : '' }}</option>@endfor

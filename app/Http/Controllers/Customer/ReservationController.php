@@ -29,6 +29,10 @@ class ReservationController extends Controller
             'taken' => DB::table('reservations as r')->join('computers as c', 'c.id', '=', 'r.computer_id')
                 ->where('r.status', 'Booked')->where('r.reserved_to', '>', now())
                 ->orderBy('c.code')->orderBy('r.reserved_from')->get(['c.code', 'r.reserved_from', 'r.reserved_to'])->groupBy('code'),
+            // Ô chọn giờ của trình duyệt đếm bước 15 phút TỪ giá trị min, nên min phải rơi đúng mốc :00/:15/:30/:45
+            // (ví dụ 11:01 + 60 phút = 12:01 -> làm tròn lên 12:15), nếu không trình duyệt chặn cả giờ chẵn như 13:00.
+            'earliest' => $this->quarter(now()->addMinutes(ReservationService::MIN_LEAD_MINUTES), up: true),
+            'latest' => $this->quarter(now()->addDays(ReservationService::MAX_DAYS_AHEAD), up: false),
             'rules' => [
                 'days' => ReservationService::MAX_DAYS_AHEAD, 'lead' => ReservationService::MIN_LEAD_MINUTES,
                 'min' => ReservationService::MIN_HOURS, 'max' => ReservationService::MAX_HOURS,
@@ -47,6 +51,18 @@ class ReservationController extends Controller
         $this->reservations->create($request->user()->customer, (int) $d['computer_id'], Carbon::parse($d['reserved_from']), (int) $d['hours']);
 
         return redirect()->route('my.reservations')->with('success', 'Booked. Please arrive on time: the machine is released '.ReservationService::GRACE_MINUTES.' minutes after the start.');
+    }
+
+    /** Làm tròn lên / xuống mốc 15 phút (bỏ giây). */
+    private function quarter(Carbon $t, bool $up): Carbon
+    {
+        $t = $t->copy()->second(0);
+        $rest = $t->minute % 15;
+        if ($rest === 0) {
+            return $t;
+        }
+
+        return $up ? $t->addMinutes(15 - $rest) : $t->subMinutes($rest);
     }
 
     public function cancel(Request $request, int $id)

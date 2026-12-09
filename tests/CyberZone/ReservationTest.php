@@ -134,6 +134,21 @@ class ReservationTest extends TestCase
         $this->book('PC10', now()->format('Y-m-d').'T17:00')->assertSessionHasNoErrors();
     }
 
+    public function test_time_picker_min_is_on_a_quarter_hour(): void
+    {
+        // bug seen in the browser: at 11:01 the picker allowed 12:01, 12:16 ... and refused 13:00
+        Carbon::setTestNow(Carbon::parse(date('Y-m-d').' 11:01:37'));
+        $this->login('customer1@cyberzone.test');
+        $this->get('/my/reservations')
+            ->assertSee('min="'.date('Y-m-d').'T12:15"', false)
+            ->assertSee('Earliest '.date('d/m').' 12:15');
+
+        Carbon::setTestNow(Carbon::parse(date('Y-m-d').' 11:15:00')); // already on a quarter: unchanged
+        $this->get('/my/reservations')->assertSee('min="'.date('Y-m-d').'T12:15"', false);
+
+        $this->book('PC05', $this->today('13:00'))->assertSessionHasNoErrors(); // the time that was refused before
+    }
+
     public function test_staff_page_and_permissions(): void
     {
         $this->get('/my/reservations')->assertRedirect('/login');
