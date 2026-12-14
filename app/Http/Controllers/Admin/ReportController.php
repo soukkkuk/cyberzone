@@ -17,6 +17,7 @@ class ReportController extends Controller
 {
     private const TABS = [
         'revenue' => 'report.revenue',
+        'profit' => 'report.revenue',
         'sessions' => 'report.sessions',
         'inventory' => 'report.inventory',
         'payroll' => 'payroll.view',
@@ -46,6 +47,7 @@ class ReportController extends Controller
                 'byTier' => $this->reports->revenueByTier($from, $to),
                 'top' => $this->reports->topProducts($from, $to),
             ],
+            'profit' => ['pl' => $this->reports->profitAndLoss((int) $request->query('year', now()->year)), 'year' => (int) $request->query('year', now()->year)],
             'sessions' => ['s' => $this->reports->sessions($from, $to)],
             'inventory' => ['inv' => $this->reports->inventory($from, $to), 'top' => $this->reports->topProducts($from, $to)],
             'payroll' => ['cost' => $this->reports->payrollCost((int) $request->query('year', now()->year)), 'year' => (int) $request->query('year', now()->year)],

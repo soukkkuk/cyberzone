@@ -42,10 +42,13 @@
             <div class="h5 mb-0">{{ $customer->full_name }}</div>
             <div class="small text-muted">{{ $customer->customer_code }}</div>
         </div></div>
-        <div class="col-md-4"><div class="cz-card p-3 h-100">
-            <div class="small text-muted">Membership tier</div>
-            <div class="h5 mb-0"><i class="bi bi-award cz-accent"></i> {{ $customer->tier->name }}</div>
-            <div class="small text-muted">{{ $customer->tier->discount_percent }}% off play time</div>
+        <div class="col-md-4"><div class="tier-panel {{ \App\Support\TierStyle::css($customer->tier->code) }} p-3 h-100 d-flex align-items-center gap-3">
+            <div class="tier-medal"><i class="bi bi-award-fill"></i></div>
+            <div>
+                <div class="small text-muted">Membership tier</div>
+                <div class="tier-name fs-5 mt-0">{{ $customer->tier->name }}</div>
+                <span class="tier-perk">{{ $customer->tier->discount_percent }}% off play time</span>
+            </div>
         </div></div>
         <div class="col-md-4"><div class="cz-card p-3 h-100">
             <div class="small text-muted">Wallet balance</div>

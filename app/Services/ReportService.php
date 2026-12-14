@@ -119,6 +119,68 @@ class ReportService
     }
 
     /**
+     * Báo cáo Lãi/Lỗ (Profit & Loss) theo tháng của một năm - phân hệ Tài chính bản nhỏ, không cần bảng mới.
+     *
+     *  Doanh thu        = tổng hóa đơn Paid theo tháng paid_at (BR07)
+     *  Giá vốn (COGS)   = hàng xuất kho để BÁN (sổ cái, ref Order; combo đã tự quy ra thành phần) × giá vốn
+     *  Hao hụt kho      = hàng xuất kho thủ công (hỏng, hết hạn, nội bộ; ref StockIssue) × giá vốn
+     *  Chi phí lương    = tổng net_pay các bảng lương của tháng (Draft hoặc Confirmed)
+     *  Lợi nhuận gộp    = Doanh thu − Giá vốn
+     *  Lợi nhuận ròng   = Lợi nhuận gộp − Hao hụt kho − Chi phí lương
+     *
+     * Hạn chế (ghi rõ trên trang): giá vốn dùng giá vốn HIỆN TẠI của sản phẩm vì đơn hàng không lưu giá vốn lúc bán;
+     * chưa có chi phí vận hành khác (điện, thuê mặt bằng) vì database không có bảng chi phí.
+     */
+    public function profitAndLoss(int $year): array
+    {
+        $byMonth = fn ($q, string $col) => $q->whereYear($col, $year)->groupBy('m')->pluck('v', 'm');
+
+        $revenue = $byMonth(DB::table('invoices')->where('status', 'Paid')
+            ->selectRaw('MONTH(paid_at) AS m, SUM(total_amount) AS v'), 'paid_at');
+
+        $ledgerCost = fn (string $refType) => $byMonth(DB::table('inventory_transactions as t')
+            ->join('products as p', 'p.id', '=', 't.product_id')
+            ->where('t.ref_type', $refType)->where('t.txn_type', 'Export')
+            ->selectRaw('MONTH(t.created_at) AS m, SUM(-t.quantity_change * p.cost_price) AS v'), 't.created_at');
+        $cogs = $ledgerCost('Order');
+        $losses = $ledgerCost('StockIssue');
+
+        $payroll = DB::table('payrolls')->where('pay_year', $year)->groupBy('pay_month')
+            ->selectRaw("pay_month AS m, SUM(net_pay) AS v, COUNT(*) AS n, SUM(status = 'Confirmed') AS confirmed")
+            ->get()->keyBy('m');
+
+        $lastMonth = $year < now()->year ? 12 : ($year > now()->year ? 0 : now()->month);
+        $rows = collect();
+        for ($m = 1; $m <= $lastMonth; $m++) {
+            $r = (object) [
+                'month' => $m,
+                'revenue' => (int) ($revenue[$m] ?? 0),
+                'cogs' => (int) ($cogs[$m] ?? 0),
+                'losses' => (int) ($losses[$m] ?? 0),
+                'payroll' => (int) ($payroll[$m]->v ?? 0),
+                'payroll_status' => ! isset($payroll[$m]) ? 'none' : ((int) $payroll[$m]->confirmed === (int) $payroll[$m]->n ? 'confirmed' : 'draft'),
+            ];
+            $r->gross = $r->revenue - $r->cogs;
+            $r->net = $r->gross - $r->losses - $r->payroll;
+            $r->gross_margin = $r->revenue > 0 ? round($r->gross * 100 / $r->revenue, 1) : null;
+            $r->net_margin = $r->revenue > 0 ? round($r->net * 100 / $r->revenue, 1) : null;
+            // chỉ giữ tháng có phát sinh
+            if ($r->revenue || $r->cogs || $r->losses || $r->payroll) {
+                $rows->push($r);
+            }
+        }
+
+        $total = (object) [
+            'revenue' => $rows->sum('revenue'), 'cogs' => $rows->sum('cogs'), 'losses' => $rows->sum('losses'),
+            'payroll' => $rows->sum('payroll'), 'gross' => $rows->sum('gross'), 'net' => $rows->sum('net'),
+        ];
+        $total->gross_margin = $total->revenue > 0 ? round($total->gross * 100 / $total->revenue, 1) : null;
+        $total->net_margin = $total->revenue > 0 ? round($total->net * 100 / $total->revenue, 1) : null;
+
+        return ['rows' => $rows, 'total' => $total];
+    }
+
+    /**
      * S&OP (Sales & Operations Planning) bản nhỏ: đặt nhu cầu (bán) cạnh nguồn cung (nhập hàng, công suất máy)
      * theo từng tuần trong 4 tuần qua, và kế hoạch tuần tới.
      */

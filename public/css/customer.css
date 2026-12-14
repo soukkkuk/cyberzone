@@ -164,5 +164,33 @@ body.cz-customer {
 }
 .tier-name { margin-top: .5rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--medal); }
 .tier-discount { font-size: 2rem; font-weight: 800; line-height: 1; margin-top: .2rem; }
+.tier-default { --medal: #94a3b8; }
+
+/* Thẻ hạng trên trang Ví / Home: cùng màu huy chương với trang Pricing */
+.tier-panel {
+    /* không đặt --medal ở đây: màu lấy từ .tier-bronze / .tier-silver / .tier-gold / .tier-default (khai báo phía trên) */
+    border-radius: 1rem; border: 1px solid color-mix(in srgb, var(--medal) 55%, transparent);
+    background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--medal) 28%, transparent), transparent 55%),
+        var(--cz-card);
+}
+.tier-panel .tier-medal { width: 3.6rem; height: 3.6rem; font-size: 1.8rem; flex-shrink: 0; }
+.tier-perk {
+    display: inline-block; font-size: .8rem; font-weight: 600; padding: .15rem .6rem; border-radius: 999px;
+    color: var(--medal); background: color-mix(in srgb, var(--medal) 15%, transparent); border: 1px solid color-mix(in srgb, var(--medal) 50%, transparent);
+}
+.tier-name-sm { color: var(--medal); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+/* màu của hạng kế tiếp cho thanh tiến độ */
+.tier-track { --next: #94a3b8; }
+.tier-bronze-next { --next: #cd7f32; }
+.tier-silver-next { --next: #c0c7d1; }
+.tier-gold-next   { --next: #facc15; }
+.tier-next-name { color: var(--next); font-weight: 600; }
+.tier-progress { background: linear-gradient(90deg, var(--medal), var(--next)); }
+.tier-top {
+    padding: .6rem .9rem; border-radius: .75rem; font-weight: 600; color: var(--medal);
+    background: color-mix(in srgb, var(--medal) 12%, transparent); border: 1px dashed color-mix(in srgb, var(--medal) 60%, transparent);
+}
+
 .tier-card.is-mine { box-shadow: 0 0 0 2px var(--medal), 0 8px 24px color-mix(in srgb, var(--medal) 30%, transparent); }
 .ribbon-mine { background: linear-gradient(90deg, #22c55e, #16a34a); right: -2.4rem; }

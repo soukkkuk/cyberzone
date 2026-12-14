@@ -29,12 +29,16 @@
         </div>
     </div>
     <div class="col-md-7">
-        <div class="cz-card p-4 h-100">
-            <div class="d-flex justify-content-between">
-                <div>
-                    <div class="small text-muted">Membership tier</div>
-                    <div class="h4 mb-0"><i class="bi bi-award cz-accent"></i> {{ $customer->tier->name }}
-                        <span class="fs-6 text-muted">· {{ $customer->tier->discount_percent }}% off play time</span></div>
+        {{-- Thẻ hạng tô theo màu huy chương: Bronze đồng, Silver bạc, Gold vàng (giống trang Pricing) --}}
+        <div class="tier-panel {{ \App\Support\TierStyle::css($customer->tier->code) }} p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="tier-medal"><i class="bi bi-award-fill"></i></div>
+                    <div>
+                        <div class="small text-muted">Membership tier</div>
+                        <div class="tier-name fs-3 mt-0">{{ $customer->tier->name }}</div>
+                        <span class="tier-perk">{{ $customer->tier->discount_percent }}% off play time</span>
+                    </div>
                 </div>
                 <div class="text-end">
                     <div class="small text-muted">Total topped up</div>
@@ -43,12 +47,18 @@
             </div>
             @if ($nextTier)
                 @php $pct = min(100, (int) floor($customer->total_topup * 100 / max(1, $nextTier->min_total_topup))); @endphp
-                <div class="progress mt-3" role="progressbar" style="height:.6rem" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100">
-                    <div class="progress-bar bg-success" style="width: {{ $pct }}%"></div>
+                <div class="tier-track mt-4 {{ \App\Support\TierStyle::css($nextTier->code) }}-next">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="tier-name-sm">{{ $customer->tier->name }}</span>
+                        <span class="tier-next-name"><i class="bi bi-award-fill"></i> {{ $nextTier->name }} · {{ $nextTier->discount_percent }}% off</span>
+                    </div>
+                    <div class="progress" role="progressbar" style="height:.7rem" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar tier-progress" style="width: {{ $pct }}%"></div>
+                    </div>
+                    <div class="small mt-2" style="color:#c9d4df">Top up {{ number_format($nextTier->remaining) }} VND more to reach {{ $nextTier->name }} ({{ $nextTier->discount_percent }}% off).</div>
                 </div>
-                <div class="small text-muted mt-2">Top up {{ number_format($nextTier->remaining) }} VND more to reach {{ $nextTier->name }} ({{ $nextTier->discount_percent }}% off).</div>
             @else
-                <div class="small cz-accent mt-3">You are at the highest tier.</div>
+                <div class="tier-top mt-4"><i class="bi bi-trophy-fill"></i> You are at the highest tier. Thank you for playing with us!</div>
             @endif
         </div>
     </div>

@@ -8,8 +8,8 @@
         'MorningCombo' => ['class' => 'plan-morning', 'icon' => 'bi-sun-fill'],
         'NightCombo' => ['class' => 'plan-evening', 'icon' => 'bi-moon-stars-fill'],
     ];
-    // màu huy chương theo mã hạng; hạng mới (nếu có) dùng màu mặc định
-    $tierStyle = ['BRONZE' => 'tier-bronze', 'SILVER' => 'tier-silver', 'GOLD' => 'tier-gold'];
+    // màu huy chương theo mã hạng (dùng chung với trang Ví, Home); hạng mới (nếu có) dùng màu mặc định
+    $tierStyle = \App\Support\TierStyle::CLASSES;
     $maxDiscount = $tiers->max('discount_percent');
 @endphp
 
